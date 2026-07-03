@@ -22,6 +22,96 @@
     --line: #D9D5C7;
     --mono: "Courier New", "Osaka-Mono", "MS Gothic", monospace;
     --sans: "Hiragino Sans", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+
+    /* 어두운 카드·글자 계열 (쪽빛 밤 기본값) */
+    --bg-image: radial-gradient(1200px 500px at 50% -200px, #26315A 0%, var(--ai) 60%, var(--ai-deep) 100%);
+    --muted:#AEB6D4; --bright:#F6F4EC; --dim:#7B84A6;
+    --card-bg:rgba(246,244,236,.06);
+    --card-border:rgba(246,244,236,.14);
+    --card-text:#C9CFDF; --card-text-strong:#E6E4DA;
+    --card-line:rgba(246,244,236,.25); --card-line-soft:rgba(246,244,236,.15);
+    --input-bg:rgba(0,0,0,.25); --input-border:rgba(246,244,236,.25);
+    --ghost-border:rgba(246,244,236,.3);
+    --pos:#9FD4B4; --negc:#F0907F;
+    --ok-bg:rgba(46,110,78,.22); --ok-bd:rgba(159,212,180,.35); --ok-tx:#CBEBD8;
+    --over-bg:rgba(201,58,44,.18); --over-bd:rgba(240,144,127,.4); --over-tx:#F5C4BA;
+  }
+  /* ── 여름 하늘 테마: 라무네·수박·풍령 ── */
+  body.summer{
+    --ai:#7FC4E8; --ai-deep:#5FB2DF;
+    --bg-image: linear-gradient(180deg, #3E9CD6 0%, #7FC7EC 34%, #BDE6F7 70%, #EAF8FE 100%);
+    --paper:#FDFEFA;          /* 빙수 그릇 유백색 */
+    --paper-dim:#EDF6F3;
+    --ink:#21414F;
+    --ink-soft:#5C7E8C;
+    --hanko:#E0453A;          /* 수박 과육의 붉음 */
+    --plus:#2F8F5B;           /* 수박 껍질의 초록 */
+    --line:#D3E6E2;
+    --muted:#2E6488; --bright:#123A52; --dim:#54819B;
+    --card-bg:rgba(255,255,255,.55);
+    --card-border:rgba(33,65,79,.18);
+    --card-text:#35607A; --card-text-strong:#21414F;
+    --card-line:rgba(33,65,79,.3); --card-line-soft:rgba(33,65,79,.18);
+    --input-bg:rgba(255,255,255,.8); --input-border:rgba(33,65,79,.28);
+    --ghost-border:rgba(33,65,79,.32);
+    --pos:#1E8A50; --negc:#C93A2C;
+    --ok-bg:rgba(47,143,91,.13); --ok-bd:rgba(47,143,91,.35); --ok-tx:#1E6B42;
+    --over-bg:rgba(224,69,58,.11); --over-bd:rgba(224,69,58,.35); --over-tx:#AC3226;
+  }
+  body.summer .receipt{
+    box-shadow:0 14px 36px rgba(38,92,128,.28), 0 2px 0 rgba(255,255,255,.5) inset;
+  }
+  body.summer .toast{background:#21414F; color:#FDFEFA;}
+
+  /* 여름 장식: 코드로 그린 구름·풍령·기포 (여름 테마에서만) */
+  .deco{display:none;}
+  body.summer .deco{display:block;}
+  .cloud{
+    position:fixed; z-index:0; pointer-events:none;
+    width:180px; height:56px; border-radius:99px;
+    background:rgba(255,255,255,.75);
+    filter:blur(1px);
+  }
+  .cloud::before, .cloud::after{
+    content:""; position:absolute; background:inherit; border-radius:50%;
+  }
+  .cloud::before{width:80px; height:80px; left:26px; top:-34px;}
+  .cloud::after{width:56px; height:56px; right:30px; top:-20px;}
+  .cloud.c1{top:10%; left:-200px; animation:drift 80s linear infinite;}
+  .cloud.c2{top:26%; left:-200px; width:120px; height:40px; opacity:.6; animation:drift 120s linear 20s infinite;}
+  @keyframes drift{
+    from{transform:translateX(0);}
+    to{transform:translateX(calc(100vw + 260px));}
+  }
+  .chime{
+    position:fixed; z-index:3; top:0; right:26px; pointer-events:none;
+    opacity:.92;
+    transform-origin:50% 0;
+    animation:sway 5.2s ease-in-out infinite alternate;
+  }
+  @keyframes sway{
+    from{transform:rotate(-4deg);}
+    to{transform:rotate(4deg);}
+  }
+  .bubble{
+    position:fixed; z-index:0; bottom:-24px; pointer-events:none;
+    border:1.5px solid rgba(255,255,255,.85); border-radius:50%;
+    background:rgba(255,255,255,.18);
+    animation:rise linear infinite;
+  }
+  .bubble.b1{left:8%;  width:10px; height:10px; animation-duration:14s;}
+  .bubble.b2{left:16%; width:6px;  height:6px;  animation-duration:18s; animation-delay:4s;}
+  .bubble.b3{right:10%; width:12px; height:12px; animation-duration:16s; animation-delay:2s;}
+  .bubble.b4{right:20%; width:7px;  height:7px;  animation-duration:20s; animation-delay:9s;}
+  @keyframes rise{
+    from{transform:translateY(0); opacity:0;}
+    12%{opacity:.9;}
+    to{transform:translateY(-105vh); opacity:0;}
+  }
+  .wrap{position:relative; z-index:2;}
+  @media (prefers-reduced-motion: reduce){
+    .cloud,.chime,.bubble{animation:none !important;}
+    .cloud.c1{left:8%;} .cloud.c2{left:60%;}
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   html,body{background:var(--ai);}
@@ -30,18 +120,17 @@
     color:var(--ink);
     min-height:100vh;
     padding:20px 14px 60px;
-    background:
-      radial-gradient(1200px 500px at 50% -200px, #26315A 0%, var(--ai) 60%, var(--ai-deep) 100%);
+    background:var(--bg-image);
   }
   .wrap{max-width:480px; margin:0 auto;}
 
   /* ── 상단 표기 ── */
   .masthead{
     display:flex; justify-content:space-between; align-items:baseline;
-    color:#AEB6D4; font-size:12px; letter-spacing:.14em;
+    color:var(--muted); font-size:12px; letter-spacing:.14em;
     margin:2px 4px 14px;
   }
-  .masthead b{color:#F6F4EC; font-weight:600; letter-spacing:.2em;}
+  .masthead b{color:var(--bright); font-weight:600; letter-spacing:.2em;}
 
   /* ── 영수증 카드 ── */
   .receipt{
@@ -163,13 +252,13 @@
   /* ── 과거 내역 ── */
   .history{margin-top:22px;}
   .h-title{
-    color:#AEB6D4; font-size:12px; letter-spacing:.2em; margin:0 4px 10px;
+    color:var(--muted); font-size:12px; letter-spacing:.2em; margin:0 4px 10px;
   }
   details.day{
-    background:rgba(246,244,236,.06);
-    border:1px solid rgba(246,244,236,.14);
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
     border-radius:6px; margin-bottom:8px;
-    color:#E6E4DA; overflow:hidden;
+    color:var(--card-text-strong); overflow:hidden;
   }
   details.day summary{
     list-style:none; cursor:pointer;
@@ -179,36 +268,36 @@
   }
   details.day summary::-webkit-details-marker{display:none;}
   details.day summary .d-date{letter-spacing:.08em;}
-  details.day summary .d-remain{font-variant-numeric:tabular-nums; color:#9FD4B4;}
-  details.day summary .d-remain.neg{color:#F0907F;}
+  details.day summary .d-remain{font-variant-numeric:tabular-nums; color:var(--pos);}
+  details.day summary .d-remain.neg{color:var(--negc);}
   details.day .d-body{
     padding:2px 14px 12px;
-    font-family:var(--mono); font-size:13px; color:#C9CFDF;
+    font-family:var(--mono); font-size:13px; color:var(--card-text);
   }
   details.day .d-body .line{
     display:flex; justify-content:space-between; padding:3px 0;
   }
   details.day .d-body .line.total{
-    border-top:1px dashed rgba(246,244,236,.25);
-    margin-top:5px; padding-top:6px; color:#F6F4EC; font-weight:700;
+    border-top:1px dashed var(--card-line);
+    margin-top:5px; padding-top:6px; color:var(--bright); font-weight:700;
   }
   details.day .d-body .line .li-name{font-family:var(--sans);}
-  details.day .d-body .line.inc span:last-child{color:#9FD4B4;}
+  details.day .d-body .line.inc span:last-child{color:var(--pos);}
 
   /* ── 미래 시뮬레이션 (접이식) ── */
   details.sim{
     margin-top:22px;
-    background:rgba(246,244,236,.06);
-    border:1px solid rgba(246,244,236,.14);
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
     border-radius:6px;
-    color:#C9CFDF;
+    color:var(--card-text);
     overflow:hidden;
   }
   details.sim summary{
     list-style:none; cursor:pointer;
     display:flex; justify-content:space-between; align-items:center;
     padding:13px 14px;
-    color:#AEB6D4; font-size:12px; letter-spacing:.2em;
+    color:var(--muted); font-size:12px; letter-spacing:.2em;
     user-select:none;
   }
   details.sim summary::-webkit-details-marker{display:none;}
@@ -217,60 +306,96 @@
   }
   details.sim[open] summary .chev{transform:rotate(180deg);}
   details.sim summary .peek{
-    font-family:var(--mono); font-size:12px; letter-spacing:0; color:#9FD4B4;
+    font-family:var(--mono); font-size:12px; letter-spacing:0; color:var(--pos);
   }
-  details.sim summary .peek.over{color:#F0907F;}
+  details.sim summary .peek.over{color:var(--negc);}
   details.sim .sim-body{padding:2px 14px 16px;}
   .sim .s-inputs{
     display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;
   }
-  .sim label{display:block; font-size:11px; letter-spacing:.08em; color:#7B84A6; margin-bottom:4px;}
+  .sim label{display:block; font-size:11px; letter-spacing:.08em; color:var(--dim); margin-bottom:4px;}
   .sim input{
     width:100%; padding:10px 9px; border-radius:4px;
-    border:1px solid rgba(246,244,236,.25);
-    background:rgba(0,0,0,.25); color:#F6F4EC;
+    border:1px solid var(--input-border);
+    background:var(--input-bg); color:var(--bright);
     font-family:var(--mono); font-size:15px;
   }
-  .sim input:focus{outline:2px solid #AEB6D4; outline-offset:1px;}
+  .sim input:focus{outline:2px solid var(--muted); outline-offset:1px;}
   .sim .s-out{
     font-family:var(--mono); font-size:13px;
   }
   .sim .s-out .line{
     display:flex; justify-content:space-between; padding:5px 0;
-    border-bottom:1px dotted rgba(246,244,236,.15);
+    border-bottom:1px dotted var(--card-line-soft);
   }
-  .sim .s-out .line span:first-child{font-family:var(--sans); color:#AEB6D4;}
-  .sim .s-out .line .big{font-size:18px; font-weight:700; color:#F6F4EC;}
+  .sim .s-out .line span:first-child{font-family:var(--sans); color:var(--muted);}
+  .sim .s-out .line .big{font-size:18px; font-weight:700; color:var(--bright);}
   .sim .verdict{
     margin-top:12px; padding:11px 12px; border-radius:4px;
     font-size:13px; line-height:1.55; font-family:var(--sans);
   }
-  .sim .verdict.ok{background:rgba(46,110,78,.22); border:1px solid rgba(159,212,180,.35); color:#CBEBD8;}
-  .sim .verdict.over{background:rgba(201,58,44,.18); border:1px solid rgba(240,144,127,.4); color:#F5C4BA;}
+  .sim .verdict.ok{background:var(--ok-bg); border:1px solid var(--ok-bd); color:var(--ok-tx);}
+  .sim .verdict.over{background:var(--over-bg); border:1px solid var(--over-bd); color:var(--over-tx);}
   .sim .verdict b{font-family:var(--mono);}
+
+  /* ── 화면 전환 (전체 기록) ── */
+  .btn-ghost{
+    display:block; width:100%; margin-top:10px;
+    background:none; border:1px solid var(--ghost-border);
+    color:var(--muted); font-size:13px; letter-spacing:.1em;
+    padding:11px; border-radius:6px; cursor:pointer;
+  }
+  .btn-ghost:active{transform:translateY(1px);}
+  .back-bar{
+    display:flex; align-items:center; gap:10px; margin:2px 0 14px;
+  }
+  .back-bar button{
+    background:none; border:1px solid var(--ghost-border);
+    color:var(--muted); font-size:13px;
+    padding:8px 14px; border-radius:99px; cursor:pointer;
+  }
+  .back-bar .t{color:var(--bright); font-size:14px; letter-spacing:.15em;}
+  details.month{
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:6px; margin-bottom:10px;
+    color:var(--card-text-strong); overflow:hidden;
+  }
+  details.month > summary{
+    list-style:none; cursor:pointer;
+    display:flex; justify-content:space-between; align-items:baseline; gap:10px;
+    padding:13px 14px;
+    font-family:var(--mono); font-size:14px; font-weight:700;
+  }
+  details.month > summary::-webkit-details-marker{display:none;}
+  details.month > summary .m-sub{
+    font-size:12px; font-weight:400; color:var(--card-text);
+  }
+  details.month .m-body{padding:0 10px 10px;}
+  details.month .m-body details.day{margin-bottom:6px;}
 
   /* ── 설정 ── */
   .settings{
     margin-top:20px; text-align:center;
   }
   .settings button{
-    background:none; border:1px solid rgba(246,244,236,.3);
-    color:#AEB6D4; font-size:12px; letter-spacing:.1em;
+    background:none; border:1px solid var(--ghost-border);
+    color:var(--muted); font-size:12px; letter-spacing:.1em;
     padding:8px 16px; border-radius:99px; cursor:pointer;
   }
   .settings .panel{
     display:none; margin-top:12px;
-    background:rgba(246,244,236,.06);
-    border:1px solid rgba(246,244,236,.14);
-    border-radius:6px; padding:14px; color:#C9CFDF; font-size:13px;
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:6px; padding:14px; color:var(--card-text); font-size:13px;
     text-align:left;
   }
   .settings .panel.open{display:block;}
   .settings .panel label{display:block; margin:8px 0 4px; letter-spacing:.05em;}
   .settings .panel input{
     width:100%; padding:9px; border-radius:4px;
-    border:1px solid rgba(246,244,236,.25);
-    background:rgba(0,0,0,.25); color:#F6F4EC;
+    border:1px solid var(--input-border);
+    background:var(--input-bg); color:var(--bright);
     font-family:var(--mono); font-size:14px;
   }
   .settings .panel .save{
@@ -280,7 +405,7 @@
   }
   .settings .panel .danger{
     margin-top:8px; width:100%;
-    background:none; border:1px solid #C93A2C; color:#F0907F;
+    background:none; border:1px solid var(--negc); color:var(--negc);
     padding:9px; border-radius:4px; cursor:pointer; font-size:12px;
   }
   .toast{
@@ -297,9 +422,31 @@
 </style>
 </head>
 <body>
+<!-- 여름 테마 장식 (전부 코드로 그린 것) -->
+<div class="deco cloud c1" aria-hidden="true"></div>
+<div class="deco cloud c2" aria-hidden="true"></div>
+<div class="deco bubble b1" aria-hidden="true"></div>
+<div class="deco bubble b2" aria-hidden="true"></div>
+<div class="deco bubble b3" aria-hidden="true"></div>
+<div class="deco bubble b4" aria-hidden="true"></div>
+<svg class="deco chime" width="64" height="150" viewBox="0 0 64 150" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <!-- 매단 줄 -->
+  <line x1="32" y1="0" x2="32" y2="34" stroke="#21414F" stroke-width="1.4"/>
+  <!-- 유리 종 (라무네빛) -->
+  <path d="M14 52 a18 18 0 0 1 36 0 q0 10 -6 14 h-24 q-6 -4 -6 -14 z"
+        fill="rgba(190,235,255,.55)" stroke="rgba(33,65,79,.55)" stroke-width="1.4"/>
+  <ellipse cx="25" cy="46" rx="5" ry="8" fill="rgba(255,255,255,.7)"/>
+  <!-- 추와 단자쿠 -->
+  <line x1="32" y1="52" x2="32" y2="76" stroke="#21414F" stroke-width="1.2"/>
+  <circle cx="32" cy="62" r="3.4" fill="#E0453A"/>
+  <rect x="26" y="76" width="12" height="42" rx="1.5"
+        fill="rgba(255,255,255,.92)" stroke="rgba(33,65,79,.4)" stroke-width="1"/>
+  <text x="32" y="88" font-size="9" text-anchor="middle" fill="#2E6488" style="writing-mode:vertical-rl;" font-family="serif">夏</text>
+</svg>
 <div class="wrap">
   <div class="masthead"><b>日々 ¥1,700</b><span id="mh-date"></span></div>
 
+  <div id="screen-main">
   <div class="receipt">
     <div class="receipt-head">
       <div class="shop">DAILY LEDGER · 家計簿</div>
@@ -308,6 +455,15 @@
 
     <div class="balance">
       <div class="hanko">残高</div>
+      <svg class="deco" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+           style="position:absolute; left:18px; top:12px; transform:rotate(-14deg);">
+        <path d="M4 26 a18 18 0 0 0 32 0 z" fill="#2F8F5B"/>
+        <path d="M7 26 a15 15 0 0 0 26 0 z" fill="#EFF8EC"/>
+        <path d="M9.5 26 a12.5 12.5 0 0 0 21 0 z" fill="#E0453A"/>
+        <circle cx="16" cy="30" r="1.1" fill="#21414F"/>
+        <circle cx="22" cy="32" r="1.1" fill="#21414F"/>
+        <circle cx="26" cy="29" r="1.1" fill="#21414F"/>
+      </svg>
       <div class="label">현재 총 예산</div>
       <div class="amount" id="balance"><span class="yen">¥</span>0</div>
       <div class="sub" id="balance-sub"></div>
@@ -352,26 +508,41 @@
   </details>
 
   <div class="history">
-    <div class="h-title">지난 날들</div>
+    <div class="h-title">지난 날들 <span style="letter-spacing:0;">(최근 7일)</span></div>
     <div id="history"></div>
+    <button class="btn-ghost" id="btn-histall">전체 기록 보기 →</button>
   </div>
 
   <div class="settings">
     <button id="btn-settings">설정</button>
     <div class="panel" id="panel">
-      <label for="set-daily">하루 예산 (엔)</label>
+      <label>테마</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" id="th-indigo" style="background:none;border:1px solid var(--ghost-border);color:var(--card-text);padding:9px;border-radius:4px;cursor:pointer;font-size:12px;">쪽빛 밤</button>
+        <button type="button" id="th-summer" style="background:none;border:1px solid var(--ghost-border);color:var(--card-text);padding:9px;border-radius:4px;cursor:pointer;font-size:12px;">여름 하늘</button>
+      </div>
+      <label for="set-daily" style="margin-top:12px;">하루 예산 (엔)</label>
       <input type="number" id="set-daily" min="1">
       <label for="set-start">기산일 (이 날부터 매일 예산이 쌓입니다)</label>
       <input type="date" id="set-start">
       <button class="save" id="btn-save">저장</button>
       <label for="backup-box" style="margin-top:16px;">백업 — 전체 기록을 글자로 보관·복원</label>
-      <textarea id="backup-box" rows="3" placeholder="내보내기를 누르면 여기에 백업 코드가 나타납니다. 복원할 때는 여기에 붙여넣고 가져오기를 누르십시오." style="width:100%;padding:9px;border-radius:4px;border:1px solid rgba(246,244,236,.25);background:rgba(0,0,0,.25);color:#F6F4EC;font-family:var(--mono);font-size:12px;resize:vertical;"></textarea>
+      <textarea id="backup-box" rows="3" placeholder="내보내기를 누르면 여기에 백업 코드가 나타납니다. 복원할 때는 여기에 붙여넣고 가져오기를 누르십시오." style="width:100%;padding:9px;border-radius:4px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--bright);font-family:var(--mono);font-size:12px;resize:vertical;"></textarea>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-        <button type="button" id="btn-export" style="background:none;border:1px solid rgba(246,244,236,.3);color:#C9CFDF;padding:9px;border-radius:4px;cursor:pointer;font-size:12px;">내보내기</button>
-        <button type="button" id="btn-import" style="background:none;border:1px solid rgba(246,244,236,.3);color:#C9CFDF;padding:9px;border-radius:4px;cursor:pointer;font-size:12px;">가져오기</button>
+        <button type="button" id="btn-export" style="background:none;border:1px solid var(--ghost-border);color:var(--card-text);padding:9px;border-radius:4px;cursor:pointer;font-size:12px;">내보내기</button>
+        <button type="button" id="btn-import" style="background:none;border:1px solid var(--ghost-border);color:var(--card-text);padding:9px;border-radius:4px;cursor:pointer;font-size:12px;">가져오기</button>
       </div>
       <button class="danger" id="btn-reset">모든 기록 초기화</button>
     </div>
+  </div>
+  </div><!-- /screen-main -->
+
+  <div id="screen-hist" style="display:none;">
+    <div class="back-bar">
+      <button id="btn-back">← 돌아가기</button>
+      <span class="t">전체 기록</span>
+    </div>
+    <div id="hist-full"></div>
   </div>
 </div>
 
@@ -628,51 +799,124 @@
     config.simOpen = simBox.open; saveConfig();
   });
 
-  function renderHistory(c){
-    /* 기산일부터 어제까지, 최신순. 하루씩 이월 계산 */
+  function computeDays(c){
+    /* 기산일부터 어제까지, 시간순. 하루씩 이월 계산 */
     var days = [];
     var carry = 0;
     var d = c.start;
+    var isFirst = true;
     while(parseDate(d) < parseDate(c.today)){
       var list = c.byDate[d] || [];
       var spent = 0;
       for(var i=0;i<list.length;i++) spent += list[i].amount;
-      var dayBudget = config.dailyAmount + carry;
-      var remain = dayBudget - spent;
-      days.push({date:d, list:list, spent:spent, carryIn:carry, budget:dayBudget, remain:remain});
+      var remain = config.dailyAmount + carry - spent;
+      days.push({date:d, list:list, spent:spent, carryIn:carry, remain:remain, first:isFirst});
       carry = remain;
       d = addDays(d, 1);
+      isFirst = false;
     }
-    days.reverse();
+    return days;
+  }
 
+  function dayCardHTML(day){
+    var negCls = day.remain < 0 ? " neg" : "";
+    var html = '<details class="day"><summary>'
+          + '<span class="d-date">' + fmtDateKo(day.date) + '</span>'
+          + '<span>지출 ' + yen(day.spent) + '</span>'
+          + '<span class="d-remain' + negCls + '">잔 ' + yen(day.remain) + '</span>'
+          + '</summary><div class="d-body">'
+          + '<div class="line inc"><span class="li-name">예산 추가</span><span>+' + yen(config.dailyAmount) + '</span></div>';
+    if(!day.first){
+      html += '<div class="line inc"><span class="li-name">전일 이월</span><span>' + (day.carryIn>=0?'+':'') + yen(day.carryIn) + '</span></div>';
+    }
+    var sorted = day.list.slice().sort(function(a,b){ return a.id - b.id; });
+    for(var k=0;k<sorted.length;k++){
+      html += '<div class="line"><span class="li-name">' + esc(sorted[k].name) + '</span>'
+            + '<span>-' + yen(sorted[k].amount)
+            + ' <button class="del" data-id="' + sorted[k].id + '" aria-label="삭제" style="color:var(--dim);">✕</button></span></div>';
+    }
+    html += '<div class="line total"><span>당일 잔액</span><span>' + yen(day.remain) + '</span></div>'
+          + '</div></details>';
+    return html;
+  }
+
+  function renderHistory(c){
+    var days = computeDays(c);
+    var btnAll = document.getElementById("btn-histall");
+    btnAll.style.display = "block";
     if(days.length === 0){
-      elHistory.innerHTML = '<div style="color:#7B84A6;font-size:13px;padding:4px;">첫날입니다. 내일부터 이곳에 기록이 쌓입니다.</div>';
+      elHistory.innerHTML = '<div style="color:var(--dim);font-size:13px;padding:4px;">첫날입니다. 내일부터 이곳에 기록이 쌓입니다.</div>';
       return;
     }
+    var recent = days.slice(-7).reverse();
     var html = "";
-    for(var j=0;j<days.length;j++){
-      var day = days[j];
-      var negCls = day.remain < 0 ? " neg" : "";
-      html += '<details class="day"><summary>'
-            + '<span class="d-date">' + fmtDateKo(day.date) + '</span>'
-            + '<span>지출 ' + yen(day.spent) + '</span>'
-            + '<span class="d-remain' + negCls + '">잔 ' + yen(day.remain) + '</span>'
-            + '</summary><div class="d-body">'
-            + '<div class="line inc"><span class="li-name">예산 추가</span><span>+' + yen(config.dailyAmount) + '</span></div>';
-      if(day.carryIn !== 0 || j < days.length - 1){
-        html += '<div class="line inc"><span class="li-name">전일 이월</span><span>' + (day.carryIn>=0?'+':'') + yen(day.carryIn) + '</span></div>';
-      }
-      var sorted = day.list.slice().sort(function(a,b){ return a.id - b.id; });
-      for(var k=0;k<sorted.length;k++){
-        html += '<div class="line"><span class="li-name">' + esc(sorted[k].name) + '</span>'
-              + '<span>-' + yen(sorted[k].amount)
-              + ' <button class="del" data-id="' + sorted[k].id + '" aria-label="삭제" style="color:#7B84A6;">✕</button></span></div>';
-      }
-      html += '<div class="line total"><span>당일 잔액</span><span>' + yen(day.remain) + '</span></div>'
-            + '</div></details>';
-    }
+    for(var j=0;j<recent.length;j++) html += dayCardHTML(recent[j]);
     elHistory.innerHTML = html;
+    if(histOpen) renderFullHistory(c);
   }
+
+  /* ── 전체 기록 화면: 월별 묶음 ── */
+  var elHistFull = document.getElementById("hist-full");
+  var screenMain = document.getElementById("screen-main");
+  var screenHist = document.getElementById("screen-hist");
+  var histOpen = false;
+
+  function renderFullHistory(c){
+    var days = computeDays(c);
+    if(days.length === 0){
+      elHistFull.innerHTML = '<div style="color:var(--dim);font-size:13px;padding:4px;">아직 지난 기록이 없습니다.</div>';
+      return;
+    }
+    var months = [];
+    var cur = null;
+    for(var i=0;i<days.length;i++){
+      var key = days[i].date.slice(0,7);
+      if(!cur || cur.key !== key){
+        cur = {key:key, days:[], spent:0, endRemain:0};
+        months.push(cur);
+      }
+      cur.days.push(days[i]);
+      cur.spent += days[i].spent;
+      cur.endRemain = days[i].remain;
+    }
+    months.reverse();
+    var html = "";
+    for(var m=0;m<months.length;m++){
+      var mo = months[m];
+      var p = mo.key.split("-");
+      var label = (+p[0]) + "년 " + (+p[1]) + "월";
+      var negCls = mo.endRemain < 0 ? " neg" : "";
+      html += '<details class="month"' + (m===0 ? ' open' : '') + '><summary>'
+            + '<span>' + label + '</span>'
+            + '<span class="m-sub">' + mo.days.length + '일 · 지출 ' + yen(mo.spent) + '</span>'
+            + '<span class="d-remain' + negCls + '">잔 ' + yen(mo.endRemain) + '</span>'
+            + '</summary><div class="m-body">';
+      var rev = mo.days.slice().reverse();
+      for(var d2=0;d2<rev.length;d2++) html += dayCardHTML(rev[d2]);
+      html += '</div></details>';
+    }
+    elHistFull.innerHTML = html;
+  }
+
+  document.getElementById("btn-histall").addEventListener("click", function(){
+    histOpen = true;
+    renderFullHistory(computed());
+    screenMain.style.display = "none";
+    screenHist.style.display = "block";
+    window.scrollTo(0,0);
+  });
+  document.getElementById("btn-back").addEventListener("click", function(){
+    histOpen = false;
+    screenHist.style.display = "none";
+    screenMain.style.display = "block";
+    window.scrollTo(0,0);
+  });
+  elHistFull.addEventListener("click", function(e){
+    var btn = e.target.closest(".del");
+    if(!btn) return;
+    e.preventDefault();
+    deleteById(+btn.getAttribute("data-id"));
+  });
 
   /* ───────── 조작 ───────── */
   var inName = document.getElementById("in-name");
@@ -738,6 +982,17 @@
     render(true);
     toast("설정을 저장했습니다");
   });
+  /* ── 테마 ── */
+  function applyTheme(){
+    document.body.classList.toggle("summer", config.theme === "summer");
+  }
+  document.getElementById("th-indigo").addEventListener("click", function(){
+    config.theme = "indigo"; saveConfig(); applyTheme(); toast("쪽빛 밤 테마로 바꿨습니다");
+  });
+  document.getElementById("th-summer").addEventListener("click", function(){
+    config.theme = "summer"; saveConfig(); applyTheme(); toast("여름 하늘 테마로 바꿨습니다");
+  });
+
   /* ── 백업 ── */
   var backupBox = document.getElementById("backup-box");
   document.getElementById("btn-export").addEventListener("click", function(){
@@ -777,7 +1032,7 @@
   document.getElementById("btn-reset").addEventListener("click", async function(){
     if(!confirm("모든 지출 기록을 지우고 오늘부터 다시 시작합니다. 진행하시겠습니까?")) return;
     expenses = [];
-    config = { dailyAmount: 1700, startDate: todayStr() };
+    config = { dailyAmount: 1700, startDate: todayStr(), theme: config.theme };
     try{
       await stSet(EXP_KEY, JSON.stringify(expenses));
       await stSet(CONFIG_KEY, JSON.stringify(config));
@@ -809,6 +1064,7 @@
     }
     if(config.simMax) simMax.value = config.simMax;
     if(config.simOpen) simBox.open = true;
+    applyTheme();
     render(false);
     /* 자정 감시: 날짜가 바뀌면 자동으로 다음 날 예산 반영 */
     var lastDay = todayStr();

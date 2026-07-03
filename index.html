@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="1700">
+<meta name="theme-color" content="#1B2440">
+<title>1700 — 하루 예산 장부</title>
+<style>
+  :root{
+    --ai: #1B2440;        /* 아이조메 남색 배경 */
+    --ai-deep: #131A30;
+    --paper: #F6F4EC;     /* 영수증 종이 */
+    --paper-dim: #ECE9DE;
+    --ink: #23221C;       /* 먹색 잉크 */
+    --ink-soft: #6B6759;
+    --hanko: #C93A2C;     /* 도장 주홍 */
+    --plus: #2E6E4E;      /* 입금 초록 */
+    --line: #D9D5C7;
+    --mono: "Courier New", "Osaka-Mono", "MS Gothic", monospace;
+    --sans: "Hiragino Sans", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--ai);}
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    min-height:100vh;
+    padding:20px 14px 60px;
+    background:
+      radial-gradient(1200px 500px at 50% -200px, #26315A 0%, var(--ai) 60%, var(--ai-deep) 100%);
+  }
+  .wrap{max-width:480px; margin:0 auto;}
+
+  /* ── 상단 표기 ── */
+  .masthead{
+    display:flex; justify-content:space-between; align-items:baseline;
+    color:#AEB6D4; font-size:12px; letter-spacing:.14em;
+    margin:2px 4px 14px;
+  }
+  .masthead b{color:#F6F4EC; font-weight:600; letter-spacing:.2em;}
+
+  /* ── 영수증 카드 ── */
+  .receipt{
+    background:var(--paper);
+    border-radius:6px;
+    box-shadow:0 14px 40px rgba(0,0,0,.45), 0 2px 0 rgba(255,255,255,.06) inset;
+    overflow:hidden;
+    position:relative;
+  }
+  /* 절취선(펀치) */
+  .perf{
+    height:14px; position:relative; background:var(--paper);
+  }
+  .perf::before{
+    content:""; position:absolute; left:0; right:0; top:50%;
+    border-top:2px dashed var(--line);
+  }
+  .receipt-head{
+    padding:20px 22px 6px; text-align:center;
+  }
+  .receipt-head .shop{
+    font-family:var(--mono); font-size:12px; letter-spacing:.32em;
+    color:var(--ink-soft);
+  }
+  .receipt-head .date-line{
+    font-family:var(--mono); font-size:12px; color:var(--ink-soft);
+    margin-top:6px;
+  }
+
+  /* ── 잔액(시그니처) ── */
+  .balance{
+    text-align:center; padding:10px 22px 18px; position:relative;
+  }
+  .balance .label{
+    font-size:11px; letter-spacing:.3em; color:var(--ink-soft); margin-bottom:6px;
+  }
+  .balance .amount{
+    font-family:var(--mono); font-weight:700;
+    font-size:52px; line-height:1;
+    font-variant-numeric:tabular-nums;
+    color:var(--ink);
+    transition:transform .18s ease;
+  }
+  .balance .amount.bump{transform:scale(1.05);}
+  .balance .amount .yen{font-size:26px; margin-right:4px; color:var(--ink-soft);}
+  .balance .neg{color:var(--hanko);}
+  .balance .sub{
+    margin-top:8px; font-family:var(--mono); font-size:12px; color:var(--ink-soft);
+  }
+  /* 한코 도장 */
+  .hanko{
+    position:absolute; right:18px; top:6px;
+    width:46px; height:46px; border:2.5px solid var(--hanko);
+    border-radius:50%; color:var(--hanko);
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700; letter-spacing:.05em;
+    transform:rotate(-12deg); opacity:.85;
+    writing-mode:vertical-rl;
+    user-select:none;
+  }
+
+  /* ── 입력줄 ── */
+  .entry{
+    display:grid; grid-template-columns:1fr 110px; gap:8px;
+    padding:14px 18px 16px;
+    background:var(--paper-dim);
+    border-top:1px solid var(--line);
+  }
+  .entry input[type="date"]{
+    font-family:var(--mono); color:var(--ink);
+  }
+  .entry input{
+    font-family:var(--sans); font-size:16px;
+    padding:12px 10px; border:1.5px solid var(--line); border-radius:4px;
+    background:#FFFDF7; color:var(--ink); width:100%;
+  }
+  .entry input:focus{outline:2px solid var(--ink); outline-offset:1px;}
+  .entry input.amt{font-family:var(--mono); text-align:right;}
+  .entry button{
+    font-family:var(--sans); font-size:15px; font-weight:700;
+    background:var(--ink); color:var(--paper);
+    border:none; border-radius:4px; cursor:pointer;
+  }
+  .entry button:active{transform:translateY(1px);}
+  .entry button:focus-visible{outline:2px solid var(--hanko); outline-offset:2px;}
+
+  /* ── 오늘 명세 ── */
+  .today{padding:14px 22px 10px;}
+  .sec-title{
+    font-family:var(--mono); font-size:12px; letter-spacing:.2em;
+    color:var(--ink-soft); margin-bottom:8px;
+    display:flex; justify-content:space-between;
+  }
+  .rows{list-style:none;}
+  .rows li{
+    display:flex; align-items:baseline; gap:8px;
+    font-family:var(--mono); font-size:15px;
+    padding:6px 0; border-bottom:1px dotted var(--line);
+  }
+  .rows .name{flex:1; font-family:var(--sans); font-size:15px;}
+  .rows .val{font-variant-numeric:tabular-nums;}
+  .rows .val.spend{color:var(--ink);}
+  .rows .val.income{color:var(--plus); font-weight:700;}
+  .rows .del{
+    border:none; background:none; color:var(--ink-soft);
+    font-size:15px; cursor:pointer; padding:0 2px; line-height:1;
+  }
+  .rows .del:hover{color:var(--hanko);}
+  .empty{
+    font-size:13px; color:var(--ink-soft); padding:10px 0 4px; text-align:center;
+  }
+  .today-total{
+    display:flex; justify-content:space-between;
+    font-family:var(--mono); font-size:14px; font-weight:700;
+    padding:10px 0 4px; margin-top:2px;
+    border-top:2px solid var(--ink);
+  }
+
+  /* ── 과거 내역 ── */
+  .history{margin-top:22px;}
+  .h-title{
+    color:#AEB6D4; font-size:12px; letter-spacing:.2em; margin:0 4px 10px;
+  }
+  details.day{
+    background:rgba(246,244,236,.06);
+    border:1px solid rgba(246,244,236,.14);
+    border-radius:6px; margin-bottom:8px;
+    color:#E6E4DA; overflow:hidden;
+  }
+  details.day summary{
+    list-style:none; cursor:pointer;
+    display:flex; justify-content:space-between; align-items:baseline; gap:10px;
+    padding:12px 14px;
+    font-family:var(--mono); font-size:13px;
+  }
+  details.day summary::-webkit-details-marker{display:none;}
+  details.day summary .d-date{letter-spacing:.08em;}
+  details.day summary .d-remain{font-variant-numeric:tabular-nums; color:#9FD4B4;}
+  details.day summary .d-remain.neg{color:#F0907F;}
+  details.day .d-body{
+    padding:2px 14px 12px;
+    font-family:var(--mono); font-size:13px; color:#C9CFDF;
+  }
+  details.day .d-body .line{
+    display:flex; justify-content:space-between; padding:3px 0;
+  }
+  details.day .d-body .line.total{
+    border-top:1px dashed rgba(246,244,236,.25);
+    margin-top:5px; padding-top:6px; color:#F6F4EC; font-weight:700;
+  }
+  details.day .d-body .line .li-name{font-family:var(--sans);}
+  details.day .d-body .line.inc span:last-child{color:#9FD4B4;}
+
+  /* ── 미래 시뮬레이션 (접이식) ── */
+  details.sim{
+    margin-top:22px;
+    background:rgba(246,244,236,.06);
+    border:1px solid rgba(246,244,236,.14);
+    border-radius:6px;
+    color:#C9CFDF;
+    overflow:hidden;
+  }
+  details.sim summary{
+    list-style:none; cursor:pointer;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:13px 14px;
+    color:#AEB6D4; font-size:12px; letter-spacing:.2em;
+    user-select:none;
+  }
+  details.sim summary::-webkit-details-marker{display:none;}
+  details.sim summary .chev{
+    font-size:11px; letter-spacing:0; transition:transform .18s ease;
+  }
+  details.sim[open] summary .chev{transform:rotate(180deg);}
+  details.sim summary .peek{
+    font-family:var(--mono); font-size:12px; letter-spacing:0; color:#9FD4B4;
+  }
+  details.sim summary .peek.over{color:#F0907F;}
+  details.sim .sim-body{padding:2px 14px 16px;}
+  .sim .s-inputs{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;
+  }
+  .sim label{display:block; font-size:11px; letter-spacing:.08em; color:#7B84A6; margin-bottom:4px;}
+  .sim input{
+    width:100%; padding:10px 9px; border-radius:4px;
+    border:1px solid rgba(246,244,236,.25);
+    background:rgba(0,0,0,.25); color:#F6F4EC;
+    font-family:var(--mono); font-size:15px;
+  }
+  .sim input:focus{outline:2px solid #AEB6D4; outline-offset:1px;}
+  .sim .s-out{
+    font-family:var(--mono); font-size:13px;
+  }
+  .sim .s-out .line{
+    display:flex; justify-content:space-between; padding:5px 0;
+    border-bottom:1px dotted rgba(246,244,236,.15);
+  }
+  .sim .s-out .line span:first-child{font-family:var(--sans); color:#AEB6D4;}
+  .sim .s-out .line .big{font-size:18px; font-weight:700; color:#F6F4EC;}
+  .sim .verdict{
+    margin-top:12px; padding:11px 12px; border-radius:4px;
+    font-size:13px; line-height:1.55; font-family:var(--sans);
+  }
+  .sim .verdict.ok{background:rgba(46,110,78,.22); border:1px solid rgba(159,212,180,.35); color:#CBEBD8;}
+  .sim .verdict.over{background:rgba(201,58,44,.18); border:1px solid rgba(240,144,127,.4); color:#F5C4BA;}
+  .sim .verdict b{font-family:var(--mono);}
+
+  /* ── 설정 ── */
+  .settings{
+    margin-top:20px; text-align:center;
+  }
+  .settings button{
+    background:none; border:1px solid rgba(246,244,236,.3);
+    color:#AEB6D4; font-size:12px; letter-spacing:.1em;
+    padding:8px 16px; border-radius:99px; cursor:pointer;
+  }
+  .settings .panel{
+    display:none; margin-top:12px;
+    background:rgba(246,244,236,.06);
+    border:1px solid rgba(246,244,236,.14);
+    border-radius:6px; padding:14px; color:#C9CFDF; font-size:13px;
+    text-align:left;
+  }
+  .settings .panel.open{display:block;}
+  .settings .panel label{display:block; margin:8px 0 4px; letter-spacing:.05em;}
+  .settings .panel input{
+    width:100%; padding:9px; border-radius:4px;
+    border:1px solid rgba(246,244,236,.25);
+    background:rgba(0,0,0,.25); color:#F6F4EC;
+    font-family:var(--mono); font-size:14px;
+  }
+  .settings .panel .save{
+    margin-top:12px; width:100%;
+    background:var(--paper); color:var(--ink); border:none;
+    font-weight:700; padding:10px; border-radius:4px; cursor:pointer;
+  }
+  .settings .panel .danger{
+    margin-top:8px; width:100%;
+    background:none; border:1px solid #C93A2C; color:#F0907F;
+    padding:9px; border-radius:4px; cursor:pointer; font-size:12px;
+  }
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(80px);
+    background:var(--ink); color:var(--paper);
+    padding:10px 18px; border-radius:99px; font-size:13px;
+    transition:transform .25s ease; z-index:9;
+    box-shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead"><b>日々 ¥1,700</b><span id="mh-date"></span></div>
+
+  <div class="receipt">
+    <div class="receipt-head">
+      <div class="shop">DAILY LEDGER · 家計簿</div>
+      <div class="date-line" id="head-date"></div>
+    </div>
+
+    <div class="balance">
+      <div class="hanko">残高</div>
+      <div class="label">현재 총 예산</div>
+      <div class="amount" id="balance"><span class="yen">¥</span>0</div>
+      <div class="sub" id="balance-sub"></div>
+    </div>
+
+    <div class="perf"></div>
+
+    <div class="today">
+      <div class="sec-title"><span>오늘의 명세</span><span id="today-label"></span></div>
+      <ul class="rows" id="today-rows"></ul>
+      <div class="today-total"><span>오늘 총 지출</span><span id="today-total">¥0</span></div>
+    </div>
+
+    <div class="entry">
+      <input type="text" id="in-name" placeholder="품목 (예: 물)" autocomplete="off">
+      <input type="number" id="in-amt" class="amt" placeholder="엔" inputmode="numeric" min="1">
+      <input type="date" id="in-date" aria-label="기입 날짜">
+      <button id="btn-add">기입</button>
+    </div>
+  </div>
+
+  <details class="sim" id="sim-box">
+    <summary>
+      <span>미래 시뮬레이션</span>
+      <span class="peek" id="sim-peek"></span>
+      <span class="chev">▼</span>
+    </summary>
+    <div class="sim-body">
+      <div class="s-inputs">
+        <div>
+          <label for="sim-date">목표일</label>
+          <input type="date" id="sim-date">
+        </div>
+        <div>
+          <label for="sim-max">상한선 (엔, 선택)</label>
+          <input type="number" id="sim-max" inputmode="numeric" placeholder="예: 50000">
+        </div>
+      </div>
+      <div class="s-out" id="sim-out"></div>
+      <div id="sim-verdict"></div>
+    </div>
+  </details>
+
+  <div class="history">
+    <div class="h-title">지난 날들</div>
+    <div id="history"></div>
+  </div>
+
+  <div class="settings">
+    <button id="btn-settings">설정</button>
+    <div class="panel" id="panel">
+      <label for="set-daily">하루 예산 (엔)</label>
+      <input type="number" id="set-daily" min="1">
+      <label for="set-start">기산일 (이 날부터 매일 예산이 쌓입니다)</label>
+      <input type="date" id="set-start">
+      <button class="save" id="btn-save">저장</button>
+      <label for="backup-box" style="margin-top:16px;">백업 — 전체 기록을 글자로 보관·복원</label>
+      <textarea id="backup-box" rows="3" placeholder="내보내기를 누르면 여기에 백업 코드가 나타납니다. 복원할 때는 여기에 붙여넣고 가져오기를 누르십시오." style="width:100%;padding:9px;border-radius:4px;border:1px solid rgba(246,244,236,.25);background:rgba(0,0,0,.25);color:#F6F4EC;font-family:var(--mono);font-size:12px;resize:vertical;"></textarea>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <button type="button" id="btn-export" style="background:none;border:1px solid rgba(246,244,236,.3);color:#C9CFDF;padding:9px;border-radius:4px;cursor:pointer;font-size:12px;">내보내기</button>
+        <button type="button" id="btn-import" style="background:none;border:1px solid rgba(246,244,236,.3);color:#C9CFDF;padding:9px;border-radius:4px;cursor:pointer;font-size:12px;">가져오기</button>
+      </div>
+      <button class="danger" id="btn-reset">모든 기록 초기화</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ───────── 상태 ───────── */
+  var CONFIG_KEY = "budget1700:config";
+  var EXP_KEY    = "budget1700:expenses";
+  var config = null;              // {dailyAmount, startDate}
+  var expenses = [];              // [{id, date:"YYYY-MM-DD", name, amount}]
+  var memoryOnly = false;
+
+  /* ───────── 날짜 유틸 (로컬 기준) ───────── */
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function parseDate(s){
+    var p = s.split("-");
+    return new Date(+p[0], +p[1]-1, +p[2]);
+  }
+  function daysInclusive(a, b){ // a<=b, 문자열
+    var ms = parseDate(b) - parseDate(a);
+    return Math.floor(ms / 86400000) + 1;
+  }
+  function addDays(s, n){
+    var d = parseDate(s); d.setDate(d.getDate()+n);
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function fmtDateKo(s){
+    var p = s.split("-");
+    return (+p[1]) + "월 " + (+p[2]) + "일";
+  }
+  function yen(n){
+    var sign = n < 0 ? "-" : "";
+    return sign + "¥" + Math.abs(n).toLocaleString("ja-JP");
+  }
+
+  /* ───────── 저장 (환경 자동 감지) ─────────
+     claude.ai 안에서는 window.storage(계정에 영구 저장),
+     파일을 다운로드해 브라우저에서 직접 열면 localStorage로 자동 전환 */
+  var hasWS = typeof window.storage !== "undefined" && window.storage && typeof window.storage.get === "function";
+  var hasLS = false;
+  try{ if(!hasWS && typeof localStorage !== "undefined"){ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); hasLS = true; } }catch(e){}
+
+  async function stGet(key){
+    if(hasWS){
+      var r = await window.storage.get(key);
+      return r && r.value ? r.value : null;
+    }
+    if(hasLS){ return localStorage.getItem(key); }
+    return null;
+  }
+  async function stSet(key, val){
+    if(hasWS){ await window.storage.set(key, val); return; }
+    if(hasLS){ localStorage.setItem(key, val); return; }
+    throw new Error("no storage");
+  }
+
+  async function loadAll(){
+    try{
+      var c = await stGet(CONFIG_KEY);
+      if(c) config = JSON.parse(c);
+    }catch(e){ /* 키 없음 */ }
+    try{
+      var ex = await stGet(EXP_KEY);
+      if(ex) expenses = JSON.parse(ex);
+    }catch(e){ /* 키 없음 */ }
+
+    if(!hasWS && !hasLS) memoryOnly = true;
+
+    if(!config){
+      config = { dailyAmount: 1700, startDate: todayStr() };
+      await saveConfig();
+    }
+  }
+  async function saveConfig(){
+    try{ await stSet(CONFIG_KEY, JSON.stringify(config)); }
+    catch(e){ memoryOnly = true; }
+  }
+  async function saveExpenses(){
+    try{ await stSet(EXP_KEY, JSON.stringify(expenses)); }
+    catch(e){ memoryOnly = true; toast("저장 실패 — 이번 세션에서만 유지됩니다"); }
+  }
+
+  /* ───────── 계산 ───────── */
+  function computed(){
+    var t = todayStr();
+    var start = config.startDate;
+    if(parseDate(start) > parseDate(t)) start = t; // 기산일이 미래면 오늘로 취급
+    var days = daysInclusive(start, t);
+    var accrued = days * config.dailyAmount;
+
+    var spentTotal = 0, spentToday = 0;
+    var byDate = {};
+    for(var i=0;i<expenses.length;i++){
+      var e = expenses[i];
+      spentTotal += e.amount;
+      if(e.date === t) spentToday += e.amount;
+      (byDate[e.date] = byDate[e.date] || []).push(e);
+    }
+    return {
+      today: t, start: start, days: days,
+      accrued: accrued,
+      spentTotal: spentTotal,
+      spentToday: spentToday,
+      balance: accrued - spentTotal,
+      byDate: byDate
+    };
+  }
+
+  /* ───────── 렌더 ───────── */
+  var elBalance = document.getElementById("balance");
+  var elBalanceSub = document.getElementById("balance-sub");
+  var elTodayRows = document.getElementById("today-rows");
+  var elTodayTotal = document.getElementById("today-total");
+  var elTodayLabel = document.getElementById("today-label");
+  var elHistory = document.getElementById("history");
+  var elHeadDate = document.getElementById("head-date");
+  var elMhDate = document.getElementById("mh-date");
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function render(bump){
+    var c = computed();
+
+    elMhDate.textContent = c.today.replace(/-/g,".");
+    elHeadDate.textContent = "기산일 " + fmtDateKo(c.start) + " · " + c.days + "일째 · 매일 " + yen(config.dailyAmount);
+    elTodayLabel.textContent = fmtDateKo(c.today);
+
+    elBalance.innerHTML = '<span class="yen">¥</span>' + Math.abs(c.balance).toLocaleString("ja-JP");
+    if(c.balance < 0){
+      elBalance.classList.add("neg");
+      elBalance.innerHTML = '<span class="yen">-¥</span>' + Math.abs(c.balance).toLocaleString("ja-JP");
+    }else{
+      elBalance.classList.remove("neg");
+    }
+    if(bump){
+      elBalance.classList.remove("bump");
+      void elBalance.offsetWidth;
+      elBalance.classList.add("bump");
+    }
+    elBalanceSub.textContent = "누적 " + yen(c.accrued) + " − 지출 " + yen(c.spentTotal);
+
+    /* 오늘 명세 */
+    var todayList = (c.byDate[c.today] || []).slice().sort(function(a,b){ return a.id - b.id; });
+    var html = "";
+    /* 오늘의 입금 줄 */
+    var carry = c.balance + c.spentToday - config.dailyAmount; // 오늘 시작 전 이월분
+    html += '<li><span class="name">예산 추가</span><span class="val income">+' + yen(config.dailyAmount).replace("¥","¥") + '</span><span style="width:17px"></span></li>';
+    if(c.days > 1){
+      html += '<li><span class="name">전일 이월</span><span class="val ' + (carry<0?'spend':'income') + '">' + (carry>=0?'+':'') + yen(carry) + '</span><span style="width:17px"></span></li>';
+    }
+    for(var i=0;i<todayList.length;i++){
+      var e = todayList[i];
+      html += '<li><span class="name">' + esc(e.name) + '</span>'
+            + '<span class="val spend">-' + yen(e.amount) + '</span>'
+            + '<button class="del" data-id="' + e.id + '" aria-label="삭제">✕</button></li>';
+    }
+    elTodayRows.innerHTML = html;
+    if(todayList.length === 0){
+      elTodayRows.innerHTML += '<div class="empty">아직 오늘의 지출이 없습니다</div>';
+    }
+    elTodayTotal.textContent = yen(c.spentToday);
+
+    renderHistory(c);
+    renderSim(c);
+  }
+
+  /* ── 미래 시뮬레이션 ── */
+  var simDate = document.getElementById("sim-date");
+  var simMax = document.getElementById("sim-max");
+  var simOut = document.getElementById("sim-out");
+  var simVerdict = document.getElementById("sim-verdict");
+  var simPeek = document.getElementById("sim-peek");
+  var simBox = document.getElementById("sim-box");
+
+  function endOfMonth(){
+    var d = new Date();
+    var e = new Date(d.getFullYear(), d.getMonth()+1, 0);
+    return e.getFullYear() + "-" + String(e.getMonth()+1).padStart(2,"0") + "-" + String(e.getDate()).padStart(2,"0");
+  }
+
+  function renderSim(c){
+    simDate.min = addDays(c.today, 1);
+    var target = simDate.value;
+
+    if(!target){
+      simPeek.textContent = "";
+      simOut.innerHTML = "";
+      simVerdict.innerHTML = '<div class="verdict ok">목표일을 선택해 주십시오.</div>';
+      return;
+    }
+    if(parseDate(target) <= parseDate(c.today)){
+      simPeek.textContent = "";
+      simOut.innerHTML = "";
+      simVerdict.innerHTML = '<div class="verdict over">목표일은 내일 이후 날짜로 선택해 주십시오.</div>';
+      return;
+    }
+
+    var diff = daysInclusive(c.today, target) - 1;        // 오늘→목표일 남은 일수
+    var projected = c.balance + diff * config.dailyAmount; // 무지출 시 목표일 잔액
+    var daysSpan = diff + 1;                               // 오늘 포함 사용 가능 일수
+
+    var html = '<div class="line"><span>오늘 잔액</span><span>' + yen(c.balance) + '</span></div>'
+             + '<div class="line"><span>추가 적립 (' + diff + '일 × ' + yen(config.dailyAmount) + ')</span><span>+' + yen(diff * config.dailyAmount) + '</span></div>'
+             + '<div class="line"><span>' + fmtDateKo(target) + ' 무지출 시 잔액</span><span class="big">' + yen(projected) + '</span></div>';
+    simOut.innerHTML = html;
+
+    var maxVal = parseInt(simMax.value, 10);
+    var p = target.split("-");
+    simPeek.textContent = (+p[1]) + "/" + (+p[2]) + " → " + yen(projected);
+    simPeek.classList.toggle("over", maxVal > 0 && projected > maxVal);
+    if(maxVal > 0){
+      var surplus = projected - maxVal;
+      if(surplus > 0){
+        var avgSpend = Math.floor(surplus / daysSpan);
+        var adjDaily = diff > 0 ? Math.floor((maxVal - c.balance) / diff) : null;
+        var msg = '상한선 ' + yen(maxVal) + '보다 <b>' + yen(surplus) + '</b> 많아집니다. '
+                + '목표일까지 총 <b>' + yen(surplus) + '</b>(하루 평균 <b>' + yen(avgSpend) + '</b>)를 지출하면 상한선에 맞습니다.';
+        if(adjDaily !== null && adjDaily >= 0){
+          msg += ' 또는 하루 예산을 <b>' + yen(adjDaily) + '</b>로 낮추는 방법도 있습니다.';
+        }
+        simVerdict.innerHTML = '<div class="verdict over">' + msg + '</div>';
+      }else{
+        simVerdict.innerHTML = '<div class="verdict ok">상한선 ' + yen(maxVal) + ' 이내입니다. 여유는 <b>' + yen(-surplus) + '</b>입니다.</div>';
+      }
+    }else{
+      var avgAll = Math.floor(projected / daysSpan);
+      simVerdict.innerHTML = '<div class="verdict ok">목표일까지 전부 쓴다면 하루 평균 <b>' + yen(avgAll) + '</b>까지 사용할 수 있습니다.</div>';
+    }
+  }
+
+  function onSimDateChange(){
+    if(simDate.value && parseDate(simDate.value) > parseDate(todayStr())){
+      config.simDate = simDate.value; saveConfig();
+    }
+    render(false);
+  }
+  simDate.addEventListener("change", onSimDateChange);
+  simDate.addEventListener("input", onSimDateChange);
+  simMax.addEventListener("input", function(){
+    config.simMax = simMax.value; saveConfig(); render(false);
+  });
+  simBox.addEventListener("toggle", function(){
+    config.simOpen = simBox.open; saveConfig();
+  });
+
+  function renderHistory(c){
+    /* 기산일부터 어제까지, 최신순. 하루씩 이월 계산 */
+    var days = [];
+    var carry = 0;
+    var d = c.start;
+    while(parseDate(d) < parseDate(c.today)){
+      var list = c.byDate[d] || [];
+      var spent = 0;
+      for(var i=0;i<list.length;i++) spent += list[i].amount;
+      var dayBudget = config.dailyAmount + carry;
+      var remain = dayBudget - spent;
+      days.push({date:d, list:list, spent:spent, carryIn:carry, budget:dayBudget, remain:remain});
+      carry = remain;
+      d = addDays(d, 1);
+    }
+    days.reverse();
+
+    if(days.length === 0){
+      elHistory.innerHTML = '<div style="color:#7B84A6;font-size:13px;padding:4px;">첫날입니다. 내일부터 이곳에 기록이 쌓입니다.</div>';
+      return;
+    }
+    var html = "";
+    for(var j=0;j<days.length;j++){
+      var day = days[j];
+      var negCls = day.remain < 0 ? " neg" : "";
+      html += '<details class="day"><summary>'
+            + '<span class="d-date">' + fmtDateKo(day.date) + '</span>'
+            + '<span>지출 ' + yen(day.spent) + '</span>'
+            + '<span class="d-remain' + negCls + '">잔 ' + yen(day.remain) + '</span>'
+            + '</summary><div class="d-body">'
+            + '<div class="line inc"><span class="li-name">예산 추가</span><span>+' + yen(config.dailyAmount) + '</span></div>';
+      if(day.carryIn !== 0 || j < days.length - 1){
+        html += '<div class="line inc"><span class="li-name">전일 이월</span><span>' + (day.carryIn>=0?'+':'') + yen(day.carryIn) + '</span></div>';
+      }
+      var sorted = day.list.slice().sort(function(a,b){ return a.id - b.id; });
+      for(var k=0;k<sorted.length;k++){
+        html += '<div class="line"><span class="li-name">' + esc(sorted[k].name) + '</span>'
+              + '<span>-' + yen(sorted[k].amount)
+              + ' <button class="del" data-id="' + sorted[k].id + '" aria-label="삭제" style="color:#7B84A6;">✕</button></span></div>';
+      }
+      html += '<div class="line total"><span>당일 잔액</span><span>' + yen(day.remain) + '</span></div>'
+            + '</div></details>';
+    }
+    elHistory.innerHTML = html;
+  }
+
+  /* ───────── 조작 ───────── */
+  var inName = document.getElementById("in-name");
+  var inAmt = document.getElementById("in-amt");
+  var inDate = document.getElementById("in-date");
+
+  async function addExpense(){
+    var name = inName.value.trim();
+    var amt = parseInt(inAmt.value, 10);
+    var date = inDate.value || todayStr();
+    if(!name){ inName.focus(); return; }
+    if(!amt || amt <= 0){ inAmt.focus(); return; }
+    if(parseDate(date) > parseDate(todayStr())){
+      toast("미래 날짜에는 기입할 수 없습니다");
+      return;
+    }
+    if(parseDate(date) < parseDate(config.startDate)){
+      config.startDate = date;
+      await saveConfig();
+      toast("기산일을 " + fmtDateKo(date) + "로 소급했습니다");
+    }
+    expenses.push({ id: Date.now(), date: date, name: name, amount: amt });
+    inName.value = ""; inAmt.value = "";
+    render(true);
+    if(date !== todayStr()) toast(fmtDateKo(date) + "에 기입했습니다");
+    inName.focus();
+    await saveExpenses();
+  }
+  document.getElementById("btn-add").addEventListener("click", addExpense);
+  inAmt.addEventListener("keydown", function(e){ if(e.key === "Enter") addExpense(); });
+  inName.addEventListener("keydown", function(e){ if(e.key === "Enter") inAmt.focus(); });
+
+  async function deleteById(id){
+    expenses = expenses.filter(function(x){ return x.id !== id; });
+    render(true);
+    await saveExpenses();
+  }
+  elTodayRows.addEventListener("click", function(e){
+    var btn = e.target.closest(".del");
+    if(btn) deleteById(+btn.getAttribute("data-id"));
+  });
+  elHistory.addEventListener("click", function(e){
+    var btn = e.target.closest(".del");
+    if(!btn) return;
+    e.preventDefault();
+    deleteById(+btn.getAttribute("data-id"));
+  });
+
+  /* ───────── 설정 ───────── */
+  var panel = document.getElementById("panel");
+  document.getElementById("btn-settings").addEventListener("click", function(){
+    panel.classList.toggle("open");
+    document.getElementById("set-daily").value = config.dailyAmount;
+    document.getElementById("set-start").value = config.startDate;
+  });
+  document.getElementById("btn-save").addEventListener("click", async function(){
+    var daily = parseInt(document.getElementById("set-daily").value, 10);
+    var start = document.getElementById("set-start").value;
+    if(daily > 0) config.dailyAmount = daily;
+    if(start) config.startDate = start;
+    await saveConfig();
+    panel.classList.remove("open");
+    render(true);
+    toast("설정을 저장했습니다");
+  });
+  /* ── 백업 ── */
+  var backupBox = document.getElementById("backup-box");
+  document.getElementById("btn-export").addEventListener("click", function(){
+    var payload = JSON.stringify({ v:1, config:config, expenses:expenses });
+    backupBox.value = payload;
+    backupBox.select();
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(payload);
+        toast("백업 코드를 복사했습니다 — 메모장 등에 붙여넣어 보관하십시오");
+      }else{
+        document.execCommand && document.execCommand("copy");
+        toast("백업 코드가 표시되었습니다 — 전체 선택 후 복사해 보관하십시오");
+      }
+    }catch(e){
+      toast("백업 코드가 표시되었습니다 — 전체 선택 후 복사해 보관하십시오");
+    }
+  });
+  document.getElementById("btn-import").addEventListener("click", async function(){
+    var raw = backupBox.value.trim();
+    if(!raw){ toast("복원할 백업 코드를 먼저 붙여넣어 주십시오"); return; }
+    try{
+      var data = JSON.parse(raw);
+      if(!data || !data.config || !Array.isArray(data.expenses)) throw new Error("bad");
+      if(!confirm("현재 기록을 백업 내용으로 교체합니다. 진행하시겠습니까?")) return;
+      config = data.config;
+      expenses = data.expenses;
+      await saveConfig();
+      await saveExpenses();
+      render(true);
+      toast("백업을 복원했습니다");
+    }catch(e){
+      toast("백업 코드를 읽을 수 없습니다 — 내용을 확인해 주십시오");
+    }
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", async function(){
+    if(!confirm("모든 지출 기록을 지우고 오늘부터 다시 시작합니다. 진행하시겠습니까?")) return;
+    expenses = [];
+    config = { dailyAmount: 1700, startDate: todayStr() };
+    try{
+      await stSet(EXP_KEY, JSON.stringify(expenses));
+      await stSet(CONFIG_KEY, JSON.stringify(config));
+    }catch(e){}
+    panel.classList.remove("open");
+    render(true);
+    toast("초기화되었습니다");
+  });
+
+  /* ───────── 토스트 ───────── */
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
+  }
+
+  /* ───────── 시작 ───────── */
+  loadAll().then(function(){
+    inDate.value = todayStr();
+    inDate.max = todayStr();
+    if(config.simDate && parseDate(config.simDate) > parseDate(todayStr())){
+      simDate.value = config.simDate;
+    }else{
+      simDate.value = endOfMonth();
+      if(parseDate(simDate.value) <= parseDate(todayStr())) simDate.value = addDays(todayStr(), 7);
+    }
+    if(config.simMax) simMax.value = config.simMax;
+    if(config.simOpen) simBox.open = true;
+    render(false);
+    /* 자정 감시: 날짜가 바뀌면 자동으로 다음 날 예산 반영 */
+    var lastDay = todayStr();
+    setInterval(function(){
+      var now = todayStr();
+      if(now !== lastDay){
+        lastDay = now;
+        if(inDate.value < now || inDate.max < now){ inDate.value = now; }
+        inDate.max = now;
+        render(true);
+        toast(fmtDateKo(now) + " — 예산 " + yen(config.dailyAmount) + " 추가");
+      }
+    }, 30000);
+    if(memoryOnly) toast("저장소 연결 실패 — 이번 세션에서만 유지됩니다");
+  }).catch(function(){
+    config = config || { dailyAmount: 1700, startDate: todayStr() };
+    memoryOnly = true;
+    render(false);
+    toast("저장소 연결 실패 — 이번 세션에서만 유지됩니다");
+  });
+})();
+</script>
+</body>
+</html>
